@@ -129,6 +129,7 @@ struct rofs_config {
     const char *rw_path;
     const char *config;
     int invert;
+    int hide_unreadable;
     int debug;
     int preserve_perms;
 };
@@ -329,6 +330,14 @@ static int read_config(const std::filesystem::path &conf_file) {
 static int should_hide(const char *name, mode_t mode) {
     mode &= S_IFMT;
     log_msg(LOG_DEBUG, "should_hide test: %07o %s", mode, name);
+
+    if (conf.hide_unreadable) {
+        auto trpath = translate_path(name);
+        if (access(trpath.c_str(), R_OK)) {
+            log_msg(LOG_DEBUG, "unreadable: %s", name);
+            return true;
+        }
+    }
 
     if (!conf.invert && !extPriority.empty()) {
         auto fname = translate_path(name);
@@ -743,6 +752,7 @@ static struct fuse_opt rofs_opts[] = {
     ROFS_OPT("config=%s",       config, 0),
     ROFS_OPT("-c %s",           config, 0),
     ROFS_OPT("invert",          invert, 1),
+    ROFS_OPT("hide-unreadable", hide_unreadable, 1),
     ROFS_OPT("preserve-perms",  preserve_perms, 1),
     ROFS_OPT("debug",           debug, 1),
     // ROFS_OPT("debug-inner",     debug, 1),
@@ -770,7 +780,8 @@ static int rofs_opt_proc(void *data, const char *arg, int key, struct fuse_args 
                 "    -o source=DIR           directory to mount as read-only and filter\n"
                 "    -o config=CONFIG_FILE   config file path (default: %s)\n"
                 "    -o invert               the config file specifies files to allow\n"
-                "    -o preserve-perms        do not clear write permission\n"
+                "    -o hide-unreadable      hide files that can not be read\n"
+                "    -o preserve-perms       do not clear write permission\n"
                 "\n"
                 , outargs->argv[0], default_config_file);
         // Let fuse print out its help text as well...

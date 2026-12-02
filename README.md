@@ -93,6 +93,15 @@ umount /the/read/only/mount/point
 rofs-filtered <Filtered-Path> -o source=<RW-Path> -o invert [-o config=/etc/filter1.rc] [FUSE options]
 ```
 
+* The "hide-unreadable" option also hides files that rofs-filtered can not
+  read, such as dead symbolic links or files without read permission. Useful
+  when a backup tool reads the whole tree and reports an error for each of
+  them.
+
+```
+rofs-filtered <Filtered-Path> -o source=<RW-Path> -o hide-unreadable [-o config=/etc/filter1.rc] [FUSE options]
+```
+
 * To debug and see verbose logging:
 ```
 rofs-filtered ... -o debug -f

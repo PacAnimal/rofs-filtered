@@ -1,0 +1,9 @@
+# vim: set filetype=conf :
+#
+# Configuration file for rofs-filtered (filtered ReadOnlyFileSystem)
+#
+# Hide only the special files, hide-unreadable does the rest.
+|type:CHR
+|type:BLK
+|type:FIFO
+|type:SOCK
